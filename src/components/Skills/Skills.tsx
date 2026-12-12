@@ -705,13 +705,13 @@ export default function Skills() {
         "
       >
         <div className="relative grid w-full grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-x-14 pt-[99px] pb-[0.8px] before:absolute before:left-0 before:right-0 before:top-[40px] before:h-px before:bg-black/10 after:absolute after:bottom-0 after:left-[-8px] after:right-[-8px] after:h-px after:bg-black/10 max-[1100px]:gap-x-6 max-[1100px]:pt-[54px] max-[767px]:min-h-0 max-[767px]:grid-cols-1 max-[767px]:gap-y-10 max-[767px]:pb-0 max-[767px]:after:left-0 max-[767px]:after:right-0">
-          <p className="absolute left-[49%] top-[82px] m-0 max-w-[230px] font-mono text-[12px] leading-[1.6] tracking-[0.08em] text-black/55 max-[900px]:hidden">
+          {/* <p className="absolute left-[49%] top-[82px] m-0 max-w-[230px] font-mono text-[12px] leading-[1.6] tracking-[0.08em] text-black/55 max-[900px]:hidden">
             TECHNOLOGIES, TOOLS AND
             <br />
             PLATFORMS I WORK WITH
             <br />
             TO BUILD AND SHIP THINGS.
-          </p>
+          </p> */}
           {/* ===================================================
               LEFT SIDE — COLUMNS 1–6
           ==================================================== */}

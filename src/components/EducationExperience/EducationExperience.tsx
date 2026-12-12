@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowUpRight, GraduationCap } from "lucide-react";
+import TechText from "./TechText";
 
 type Experience = {
   year: string;
@@ -179,16 +180,23 @@ export default function EducationExperience() {
               id="education-heading"
               className="
                 m-0
-                whitespace-nowrap
+                h-[clamp(64px,10vw,130px)]
+                w-full
                 font-[family-name:var(--font-jersey-15)]
-                text-[clamp(44px,8vw,128px)]
                 font-normal
-                leading-[0.95]
-                tracking-[0.8px]
                 text-black
               "
             >
-              EDUCATION
+              <span className="sr-only">EDUCATION</span>
+              <TechText
+                text="EDUCATION"
+                fontWeight={400}
+                fontSize={128}
+                letterSpacing={0.01}
+                align="left"
+                color="#000000"
+                accentColor="#000000"
+              />
             </h2>
             {educationCards.map((education) => (
               <EducationCard key={education.year} {...education} />
@@ -203,16 +211,23 @@ export default function EducationExperience() {
             <h2
               className="
                 m-0
-                whitespace-nowrap
+                h-[clamp(64px,10vw,130px)]
+                w-full
                 font-[family-name:var(--font-jersey-15)]
-                text-[clamp(44px,8vw,128px)]
                 font-normal
-                leading-[0.95]
-                tracking-[0.8px]
                 text-black
               "
             >
-              EXPERIENCE
+              <span className="sr-only">EXPERIENCE</span>
+              <TechText
+                text="EXPERIENCE"
+                fontWeight={400}
+                fontSize={128}
+                letterSpacing={0.01}
+                align="left"
+                color="#000000"
+                accentColor="#000000"
+              />
             </h2>
             {experiences.map((experience) => (
               <button

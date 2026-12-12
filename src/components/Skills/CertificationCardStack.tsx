@@ -2,84 +2,39 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { motion, useAnimate, useReducedMotion } from "framer-motion";
-import type { MouseEvent as ReactMouseEvent } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Award, ArrowUpRight } from "lucide-react";
+import CardSwap, { Card } from "./CardSwap";
 import {
   CERTIFICATES,
-  INITIAL_DECK_ORDER,
   type Certificate,
   type CertificateId,
 } from "./certificates";
 
-type Position = {
-  x: number;
-  y: number;
-  rotate: number;
-  rotateX: number;
-  rotateY: number;
-  transformPerspective: number;
-};
-type AnimationControl = {
-  finished: Promise<unknown>;
-  pause: () => void;
-  play: () => void;
-  stop: () => void;
-};
-
-const stackPosition = (index: number): Position => {
-  const offsets = [42, 26, 12, 0];
-  const rotations = [0, 0, 0, 0];
-  const safeIndex = Math.min(index, offsets.length - 1);
-
-  return {
-    x: offsets[safeIndex],
-    y: Math.round(offsets[safeIndex] * 0.75),
-    rotate: rotations[safeIndex],
-    rotateX: 0,
-    rotateY: 0,
-    transformPerspective: 1200,
-  };
-};
-
-const SHUFFLE_EASE = [0.22, 1, 0.36, 1] as const;
-const VISIBLE_CARD_COUNT = 4;
+const MODAL_EASE = [0.22, 1, 0.36, 1] as const;
 
 export default function CertificationCardStack() {
-  const [scope, animateInScope] = useAnimate<HTMLDivElement>();
-  const [deckOrder, setDeckOrder] = useState<CertificateId[]>([
-    ...INITIAL_DECK_ORDER,
-  ]);
   const [selectedCertificateId, setSelectedCertificateId] =
     useState<CertificateId | null>(null);
   const shouldReduceMotion = useReducedMotion();
-  const deckOrderRef = useRef(deckOrder);
-  const activeAnimationsRef = useRef<AnimationControl[]>([]);
   const viewerOpenRef = useRef(false);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
-  const hasOpenedViewerRef = useRef(false);
 
   const selectedCertificate = CERTIFICATES.find(
     (certificate) => certificate.id === selectedCertificateId,
   );
   const isViewerOpen = selectedCertificateId !== null;
 
-  const openViewer = useCallback(
-    (certificate: Certificate, event: ReactMouseEvent<HTMLButtonElement>) => {
-      triggerRef.current = event.currentTarget;
-      viewerOpenRef.current = true;
-      activeAnimationsRef.current.forEach((control) => control.pause());
-      setSelectedCertificateId(certificate.id);
-    },
-    [],
-  );
+  const openViewer = useCallback((certificate: Certificate) => {
+    viewerOpenRef.current = true;
+    setSelectedCertificateId(certificate.id);
+  }, []);
 
   const closeViewer = useCallback(() => {
     if (!viewerOpenRef.current) return;
 
     viewerOpenRef.current = false;
-    activeAnimationsRef.current.forEach((control) => control.play());
     setSelectedCertificateId(null);
   }, []);
 
@@ -117,7 +72,11 @@ export default function CertificationCardStack() {
 
     const body = document.body;
     const root = document.documentElement;
-    const bodyProperties = ["overflow", "padding-right", "overscroll-behavior"] as const;
+    const bodyProperties = [
+      "overflow",
+      "padding-right",
+      "overscroll-behavior",
+    ] as const;
     const rootProperties = ["overflow", "overscroll-behavior"] as const;
     const originalBodyStyles = bodyProperties.map((property) => ({
       property,
@@ -165,126 +124,8 @@ export default function CertificationCardStack() {
   }, [isViewerOpen]);
 
   useEffect(() => {
-    if (!scope.current) return;
+    if (!selectedCertificate) return;
 
-    if (shouldReduceMotion) {
-      activeAnimationsRef.current.forEach((control) => control.stop());
-      activeAnimationsRef.current = [];
-
-      const order = deckOrderRef.current;
-      const visibleOrder = order.slice(-VISIBLE_CARD_COUNT);
-      CERTIFICATES.forEach((certificate) => {
-        const index = visibleOrder.indexOf(certificate.id);
-        const element = scope.current?.querySelector<HTMLElement>(
-          `[data-certificate-card="${certificate.id}"]`,
-        );
-        if (!element) return;
-
-        animateInScope(
-          element,
-          {
-            ...stackPosition(Math.max(index, 0)),
-            scale: 1,
-            zIndex: order.indexOf(certificate.id) + 1,
-          },
-          { duration: 0 },
-        );
-      });
-
-      return;
-    }
-
-    let cancelled = false;
-    let delayId: number | undefined;
-
-    const wait = (duration: number) =>
-      new Promise<void>((resolve) => {
-        delayId = window.setTimeout(resolve, duration);
-      });
-
-    const runShuffle = async () => {
-      while (!cancelled) {
-        await wait(650);
-        if (cancelled) return;
-        if (viewerOpenRef.current) continue;
-
-        const currentOrder = deckOrderRef.current;
-        const frontCardId = currentOrder[currentOrder.length - 1];
-        const frontCard = scope.current?.querySelector<HTMLElement>(
-          `[data-certificate-card="${frontCardId}"]`,
-        );
-        if (!frontCard) continue;
-        const departing = animateInScope(
-          frontCard,
-          {
-            x: 180,
-            y: -32,
-            rotate: 0,
-            scale: 1.04,
-            zIndex: CERTIFICATES.length + 1,
-          },
-          { duration: 0.72, ease: SHUFFLE_EASE },
-        );
-        activeAnimationsRef.current = [departing];
-        if (viewerOpenRef.current) departing.pause();
-        await departing.finished;
-
-        if (cancelled) return;
-
-        const nextOrder = [
-          currentOrder[currentOrder.length - 1],
-          ...currentOrder.slice(0, -1),
-        ];
-        deckOrderRef.current = nextOrder;
-        setDeckOrder(nextOrder);
-
-        const visibleOrder = nextOrder.slice(-VISIBLE_CARD_COUNT);
-        const repositionAnimations = nextOrder.flatMap((certificateId) => {
-          const element = scope.current?.querySelector<HTMLElement>(
-            `[data-certificate-card="${certificateId}"]`,
-          );
-          if (!element) return [];
-          const visibleIndex = visibleOrder.indexOf(certificateId);
-          const position = stackPosition(Math.max(visibleIndex, 0));
-          return [animateInScope(
-            element,
-            { ...position, scale: 1, zIndex: nextOrder.indexOf(certificateId) + 1 },
-            { duration: 0.62, ease: SHUFFLE_EASE },
-          )];
-        });
-        activeAnimationsRef.current = repositionAnimations;
-        if (viewerOpenRef.current) {
-          repositionAnimations.forEach((control) => control.pause());
-        }
-        await Promise.all(
-          repositionAnimations.map((control) => control.finished),
-        );
-
-        if (cancelled) return;
-        activeAnimationsRef.current = [];
-      }
-    };
-
-    void runShuffle();
-
-    return () => {
-      cancelled = true;
-      if (delayId !== undefined) window.clearTimeout(delayId);
-      activeAnimationsRef.current.forEach((control) => control.stop());
-      activeAnimationsRef.current = [];
-    };
-  }, [animateInScope, scope, shouldReduceMotion]);
-
-  useEffect(() => {
-    if (!selectedCertificate) {
-      if (hasOpenedViewerRef.current) {
-        triggerRef.current?.focus({ preventScroll: true });
-        hasOpenedViewerRef.current = false;
-      }
-      return;
-    }
-
-    hasOpenedViewerRef.current = true;
     const focusFrame = window.requestAnimationFrame(() => {
       closeButtonRef.current?.focus({ preventScroll: true });
     });
@@ -298,9 +139,10 @@ export default function CertificationCardStack() {
 
       if (event.key !== "Tab") return;
 
-      const focusableElements = dialogRef.current?.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), a[href], iframe, [tabindex]:not([tabindex="-1"])',
-      );
+      const focusableElements =
+        dialogRef.current?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], iframe, [tabindex]:not([tabindex="-1"])',
+        );
       if (!focusableElements?.length) return;
 
       const first = focusableElements[0];
@@ -340,9 +182,14 @@ export default function CertificationCardStack() {
         tabIndex={-1}
         data-lenis-prevent
         className="relative z-10 my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-5xl overflow-y-auto overscroll-contain rounded-2xl bg-[#FFFDF7] p-4 shadow-2xl sm:max-h-[calc(100dvh-3rem)] sm:p-7"
-        initial={shouldReduceMotion ? false : { opacity: 0, y: 12, scale: 0.985 }}
+        initial={
+          shouldReduceMotion ? false : { opacity: 0, y: 12, scale: 0.985 }
+        }
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: SHUFFLE_EASE }}
+        transition={{
+          duration: shouldReduceMotion ? 0 : 0.2,
+          ease: MODAL_EASE,
+        }}
       >
         <div className="mb-4 flex items-start justify-between gap-4 sm:mb-6">
           <div className="min-w-0">
@@ -371,8 +218,18 @@ export default function CertificationCardStack() {
             onClick={closeViewer}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/10 text-2xl leading-none text-[#332F2F] transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8A3D3D]"
           >
-            <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 16 16" fill="none">
-              <path d="M3.5 3.5 12.5 12.5M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4"
+              viewBox="0 0 16 16"
+              fill="none"
+            >
+              <path
+                d="M3.5 3.5 12.5 12.5M12.5 3.5l-9 9"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+              />
             </svg>
           </button>
         </div>
@@ -442,86 +299,80 @@ export default function CertificationCardStack() {
   ) : null;
 
   return (
-    <div
-      ref={scope}
-      className="relative mt-[40px] h-[390px] w-full max-w-full overflow-visible max-[1100px]:h-[260px] max-[767px]:mx-auto max-[767px]:mt-6 max-[767px]:h-[390px]"
-    >
-      {CERTIFICATES.map((certificate) => {
-        const deckIndex = deckOrder.indexOf(certificate.id);
-        const visibleOrder = deckOrder.slice(-VISIBLE_CARD_COUNT);
-        const visibleIndex = visibleOrder.indexOf(certificate.id);
-        const isVisible = visibleIndex >= 0;
-        const position = stackPosition(Math.max(visibleIndex, 0));
-        const fileType =
-          certificate.mediaType === "application/pdf" ? "PDF file" : "Image file";
-        const faceColor = certificate.design === "red"
-          ? "#F0E7E9"
-          : certificate.design === "gray"
-            ? "#F1EFE8"
-            : "#E9EFEC";
+    <div className="relative mt-[40px] h-[390px] w-full max-w-full overflow-visible max-[1100px]:h-[280px] max-[767px]:mx-auto max-[767px]:mt-6 max-[767px]:h-[360px]">
+      <CardSwap
+        width={400}
+        height={270}
+        cardDistance={42}
+        verticalDistance={48}
+        depth={70}
+        skewAmount={6}
+        visibleCards={4}
+        cardRadius={18}
+        delay={4000}
+        speed={1}
+        bounce={0.35}
+        parallax={0.5}
+        hoverSpread={0.12}
+        dim={0.5}
+        theme="dark"
+        autoplay={!isViewerOpen}
+        pauseOnHover
+        draggable
+        onCardClick={(index) => {
+          const certificate = CERTIFICATES[index];
+          if (certificate) openViewer(certificate);
+        }}
+      >
+        {CERTIFICATES.map((certificate) => {
+          const fileType =
+            certificate.mediaType === "application/pdf"
+              ? "PDF file"
+              : "Image file";
 
-        return (
-          <motion.button
-            key={certificate.id}
-            type="button"
-            data-certificate-card={certificate.id}
-            aria-label={`Open certificate: ${certificate.title}. File: ${certificate.filename}`}
-            aria-haspopup="dialog"
-            onClick={(event) => openViewer(certificate, event)}
-            className={`absolute left-[2%] top-0 h-auto aspect-[1.5] w-[min(445px,73%)] overflow-hidden rounded-[16px] border border-[#242424] p-0 text-left focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#242020] ${isVisible ? "visible" : "invisible pointer-events-none"}`}
-            style={{
-              x: position.x,
-              y: position.y,
-              rotate: position.rotate,
-              rotateX: 0,
-              rotateY: 0,
-              transformPerspective: 1200,
-              scale: 1,
-              zIndex: deckIndex + 1,
-              boxShadow: "4px 5px 0 #1a1a1a",
-              backgroundColor: certificate.cardColor,
-            }}
-            initial={false}
-          >
-            <span aria-hidden="true" className="pointer-events-none absolute inset-[4px] rounded-[12px] border border-black/20" style={{ backgroundColor: faceColor }} />
-            <span className="relative flex h-full flex-col justify-between p-5 max-[500px]:p-4">
-              <span className="flex items-center justify-between gap-2">
-                <span
-                  className="font-mono text-[13px] uppercase tracking-[0.18em] text-[#292929]"
-                >
-                  Certificate
-                </span>
-                <span aria-hidden="true" className="grid grid-cols-2 gap-[2px] p-[1px]">
-                  <span className="size-[4px] bg-black" /><span className="size-[4px] bg-black" />
-                  <span className="size-[4px] bg-black" /><span className="size-[4px] bg-black" />
-                </span>
-              </span>
-
-              <span className="block max-w-[90%] text-[#111111]">
-                <span className="block line-clamp-2 font-[family-name:var(--font-jersey-15)] text-[clamp(21px,1.65vw,31px)] leading-[0.95]">
-                  {certificate.title}
-                </span>
-                {certificate.issuer && (
-                  <span className="mt-2 block truncate font-mono text-[10px] uppercase tracking-wide text-black/65">
-                    {certificate.issuer}
+          return (
+            <Card key={certificate.id}>
+              <div className="card-swap-item">
+                <div className="card-swap-head">
+                  <span className="card-swap-icon">
+                    <Award size={14} strokeWidth={1.8} aria-hidden="true" />
                   </span>
-                )}
-              </span>
+                  <span className="card-swap-title">
+                    {certificate.issuer ?? "Certificate"}
+                  </span>
+                </div>
+                <div
+                  className="card-swap-media flex flex-col justify-between p-5"
+                  style={{ background: "#ffffff" }}
+                >
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-black/55">
+                    Certificate
+                  </span>
+                  <span className="block font-[family-name:var(--font-jersey-15)] text-[clamp(22px,1.7vw,30px)] leading-[0.98] text-[#18181b]">
+                    {certificate.title}
+                  </span>
+                  <span className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-black/60">
+                    <span>{fileType}</span>
+                    <ArrowUpRight
+                      size={15}
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
+              </div>
+            </Card>
+          );
+        })}
+      </CardSwap>
 
-              <span className="flex items-end justify-between gap-2">
-                <span className="font-mono text-[13px] uppercase tracking-[0.18em] text-[#292929]">
-                  {fileType}
-                </span>
-                <span aria-hidden="true" className="mr-2 h-3 w-3 rotate-45 border-r-2 border-t-2 border-black" />
-              </span>
-            </span>
-          </motion.button>
-        );
-      })}
-
-      <div className="absolute right-0 top-[340px] flex items-start gap-3 font-mono text-[12px] uppercase leading-[1.5] tracking-[0.12em] text-black/75 max-[1100px]:top-[190px] max-[767px]:top-[340px]">
-        <span>CONTINUOUS<br />LEARNING...</span>
-      </div>
+      {/* <div className="pointer-events-none absolute right-0 top-[340px] flex items-start gap-3 font-mono text-[12px] uppercase leading-[1.5] tracking-[0.12em] text-black/75 max-[1100px]:top-[230px] max-[767px]:top-[320px]">
+        <span>
+          CONTINUOUS
+          <br />
+          LEARNING...
+        </span>
+      </div> */}
 
       {modal && typeof document !== "undefined"
         ? createPortal(modal, document.body)
