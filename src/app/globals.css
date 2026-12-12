@@ -71,18 +71,6 @@ main {
   line-height: 1;
 }
 
-@media (max-width: 600px) {
-  .playground-title {
-    scale: 0.24;
-  }
-}
-
-@media (max-width: 400px) {
-  .playground-title {
-    scale: 0.18;
-  }
-}
-
 .font-display {
   font-family: var(--font-jersey-15) !important;
   font-weight: 400;

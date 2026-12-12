@@ -985,21 +985,24 @@ export default function Projects() {
         </div>
       </div>
 
-      <div className="mx-auto min-h-screen w-full max-w-4xl px-5 pb-14 pt-10 lg:hidden">
+      <div className="mx-auto flex h-[100dvh] min-h-[560px] w-full max-w-4xl flex-col px-5 pb-4 pt-8 lg:hidden">
         <div
-          className={`projects-mobile-header-reveal mb-10 border-b border-[#F5F2E9]/25 pb-6 transition-[opacity,translate,filter] duration-700 ease-out motion-reduce:transition-none ${hasEntered ? "translate-y-0 opacity-100 blur-0" : "translate-y-7 opacity-0 blur-[7px]"}`}
+          className={`projects-mobile-header-reveal mb-4 shrink-0 border-b border-[#F5F2E9]/25 pb-4 transition-[opacity,translate,filter] duration-700 ease-out motion-reduce:transition-none ${hasEntered ? "translate-y-0 opacity-100 blur-0" : "translate-y-7 opacity-0 blur-[7px]"}`}
         >
           <h2
             className={`projects-heading-reveal m-0 origin-bottom-left font-[family-name:var(--font-jersey-15)] text-[clamp(54px,14vw,82px)] uppercase leading-[0.82] tracking-[-0.03em] transition-[opacity,translate,rotate,filter] delay-75 duration-[760ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${hasEntered ? "translate-y-0 rotate-0 opacity-100 blur-0" : "translate-y-10 rotate-[8deg] opacity-0 blur-[6px]"}`}
           >
             Selected Work
           </h2>
-          <p className="mb-0 mt-5 max-w-lg font-[family-name:var(--font-poppins)] text-sm leading-6 text-[#F5F2E9]/75">
+          <p className="mb-0 mt-3 max-w-lg font-[family-name:var(--font-poppins)] text-sm leading-6 text-[#F5F2E9]/75">
             A collection of digital products and platforms, designed and built
             with care.
           </p>
         </div>
-        <div className="case-study-scrollbar-hidden max-[1023px]:h-[min(390px,calc(100svh-280px))] max-[1023px]:overflow-y-auto max-[1023px]:overscroll-contain max-[1023px]:snap-y max-[1023px]:snap-mandatory divide-y divide-[#F5F2E9]/25">
+        <div
+          data-lenis-prevent
+          className="case-study-scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain snap-y snap-mandatory divide-y divide-[#F5F2E9]/25"
+        >
           {projects.map((project, index) => (
             <MobileProjectRow
               key={project.number}

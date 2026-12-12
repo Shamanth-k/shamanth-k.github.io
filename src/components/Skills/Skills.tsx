@@ -565,9 +565,61 @@ export default function Skills() {
     };
   }, [dragX, dragY, finishDrag, reorderAtPoint, startDrag, updateDrag]);
 
+  const getPillBackground = (skillName: string) =>
+    skillName === "CI/CD"
+      ? "#FFE991"
+      : skillName === "Kubernetes" ||
+          skillName === "Linux" ||
+          skillName === "MySQL"
+        ? (SKILL_BY_NAME.get(skillName)?.color ?? "rgba(255,255,255,0.04)")
+        : "rgba(255,255,255,0.04)";
+
+  const renderPillContent = (skillName: string) => {
+    const SkillIcon = SKILL_ICONS[skillName];
+    const pillWidth = pillWidths[skillName] ?? 100;
+
+    return (
+      <>
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
+          preserveAspectRatio="none"
+          viewBox={`0 0 ${pillWidth} 54`}
+        >
+          <path
+            d={`M.75 .75H${Math.max(0, pillWidth - 9)}L${pillWidth - 0.75} 9V53.25H8.5L.75 45Z`}
+            fill="none"
+            stroke="#20201e"
+            strokeWidth="1.25"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d={`M4 5H10M4 5V11M${pillWidth - 4} 49H${pillWidth - 10}M${pillWidth - 4} 49V43`}
+            fill="none"
+            stroke="#20201e"
+            strokeWidth="1"
+            strokeLinecap="square"
+            opacity=".68"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        {SkillIcon && (
+          <SkillIcon
+            aria-hidden="true"
+            className={`mr-3 h-[25px] w-[25px] shrink-0 ${skillName === "Kubernetes" ? "text-[#326CE5]" : "text-[#111111]"}`}
+          />
+        )}
+        <span>{skillName}</span>
+        <span
+          aria-hidden="true"
+          className="ml-3 inline-flex h-[11px] w-[11px] shrink-0 rotate-45 border-r-2 border-t-2 border-black"
+        />
+      </>
+    );
+  };
+
   const renderSkillPill = (skill: Skill) => {
     const isDragging = activeSkill === skill.name;
-    const SkillIcon = SKILL_ICONS[skill.name];
 
     return (
       <motion.span
@@ -589,15 +641,7 @@ export default function Skills() {
                   ? "#FFE991"
                   : skill.color
                 : "#F7F6F2",
-            backgroundColor:
-              skill.name === "CI/CD" ||
-              skill.name === "Kubernetes" ||
-              skill.name === "Linux" ||
-              skill.name === "MySQL"
-                ? skill.name === "CI/CD"
-                  ? "#FFE991"
-                  : skill.color
-                : "rgba(255,255,255,0.04)",
+            backgroundColor: getPillBackground(skill.name),
             opacity: isDragging ? 0.2 : 1,
           } as CSSProperties & Record<`--${string}`, string>
         }
@@ -605,38 +649,7 @@ export default function Skills() {
         draggable={false}
         onPointerDown={handlePointerDown(skill.name)}
       >
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
-          preserveAspectRatio="none"
-          viewBox={`0 0 ${pillWidths[skill.name] ?? 100} 54`}
-        >
-          <path
-            d={`M.75 .75H${Math.max(0, (pillWidths[skill.name] ?? 100) - 9)}L${(pillWidths[skill.name] ?? 100) - 0.75} 9V53.25H8.5L.75 45Z`}
-            fill="none"
-            stroke="#20201e"
-            strokeWidth="1.25"
-            vectorEffect="non-scaling-stroke"
-          />
-          <path
-            d={`M4 5H10M4 5V11M${(pillWidths[skill.name] ?? 100) - 4} 49H${(pillWidths[skill.name] ?? 100) - 10}M${(pillWidths[skill.name] ?? 100) - 4} 49V43`}
-            fill="none"
-            stroke="#20201e"
-            strokeWidth="1"
-            strokeLinecap="square"
-            opacity=".68"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        <SkillIcon
-          aria-hidden="true"
-          className={`mr-3 h-[25px] w-[25px] shrink-0 ${skill.name === "Kubernetes" ? "text-[#326CE5]" : "text-[#111111]"}`}
-        />
-        <span>{skill.name}</span>
-        <span
-          aria-hidden="true"
-          className="ml-3 inline-flex h-[11px] w-[11px] shrink-0 rotate-45 border-r-2 border-t-2 border-black"
-        />
+        {renderPillContent(skill.name)}
       </motion.span>
     );
   };
@@ -796,20 +809,12 @@ export default function Skills() {
                     aria-hidden="true"
                     className={`${pillClass} pointer-events-none absolute left-0 top-0 z-50 select-none cursor-grabbing`}
                     style={{
-                      backgroundColor:
-                        activeSkill === "CI/CD"
-                          ? "#FFE991"
-                          : activeSkill === "Kubernetes" ||
-                              activeSkill === "Linux" ||
-                              activeSkill === "MySQL"
-                            ? (SKILL_BY_NAME.get(activeSkill)?.color ??
-                              "#F4F1E9")
-                            : "#F4F1E9",
+                      backgroundColor: getPillBackground(activeSkill),
                       x: dragX,
                       y: dragY,
                     }}
                   >
-                    {activeSkill}
+                    {renderPillContent(activeSkill)}
                   </motion.span>
                 )}
               </LayoutGroup>
