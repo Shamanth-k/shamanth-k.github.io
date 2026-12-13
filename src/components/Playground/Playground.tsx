@@ -29,6 +29,7 @@ function PlaygroundCard({ item }: { item: (typeof playgroundItems)[number] }) {
   return (
     <article
       className="
+        experience-card
         relative
         box-border
         h-[174px]
@@ -38,11 +39,9 @@ function PlaygroundCard({ item }: { item: (typeof playgroundItems)[number] }) {
         w-full
         max-w-[586px]
         overflow-hidden
-        rounded-[8px]
-        border-[1.5px]
-        border-[#111111]
-        bg-white
-        shadow-[4px_4px_0_#000000]
+        rounded-none
+        [clip-path:polygon(8px_0,calc(100%_-_8px)_0,100%_8px,100%_calc(100%_-_8px),calc(100%_-_8px)_100%,8px_100%,0_calc(100%_-_8px),0_8px)]
+        bg-transparent
         transition-transform
         duration-200
         hover:-translate-y-[2px]

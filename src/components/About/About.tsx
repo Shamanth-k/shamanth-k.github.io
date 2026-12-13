@@ -70,11 +70,9 @@ export default function About() {
               py-2
               pl-6
               pr-2
-              shadow-[4px_5px_0_#111]
-              transition-[transform,box-shadow]
+              transition-transform
               duration-200
               hover:-translate-y-0.5
-              hover:shadow-[5px_7px_0_#111]
               focus-visible:outline
               focus-visible:outline-2
               focus-visible:outline-offset-4
