@@ -1,4 +1,3 @@
-// import FloatingTech from "@/components/FloatingTech/FloatingTech";
 import Hero from "@/components/Hero/Hero";
 import About from "@/components/About/About";
 import Skills from "@/components/Skills/Skills";
@@ -14,7 +13,6 @@ export default function Home() {
     <main className="relative min-h-screen">
       <SmoothScroll />
       <ScrollAnimator />
-      {/* <FloatingTech /> */}
 
       <div className="relative z-10">
         <Hero />

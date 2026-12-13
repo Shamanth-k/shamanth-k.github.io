@@ -216,7 +216,7 @@ export default function CertificationCardStack() {
             type="button"
             aria-label="Close certificate viewer"
             onClick={closeViewer}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/10 text-2xl leading-none text-[#332F2F] transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8A3D3D]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/10 text-2xl leading-none text-[#332F2F] transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8A3D3D]"
           >
             <svg
               aria-hidden="true"
@@ -299,7 +299,7 @@ export default function CertificationCardStack() {
   ) : null;
 
   return (
-    <div className="relative mt-[40px] h-[390px] w-full max-w-full overflow-visible max-[1100px]:h-[280px] max-[767px]:mx-auto max-[767px]:mt-6 max-[767px]:h-[360px]">
+    <div className="relative mt-[40px] h-[390px] w-full max-w-full overflow-visible max-[1023px]:mx-auto max-[1023px]:mt-6 max-[1023px]:max-w-[520px] max-[1023px]:h-[360px]">
       <CardSwap
         width={400}
         height={270}

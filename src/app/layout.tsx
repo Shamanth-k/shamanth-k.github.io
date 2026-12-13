@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import Clarity from "@microsoft/clarity";
 import ClarityAnalytics from "./Clarity";
 import structuredData from "./structured-data";
 import {
@@ -10,6 +9,7 @@ import {
   Jersey_10,
   Just_Another_Hand,
   Just_Me_Again_Down_Here,
+  Roboto_Flex,
 } from "next/font/google";
 import "./globals.css";
 import "./responsive.css";
@@ -47,6 +47,12 @@ const justMeAgainDownHere = Just_Me_Again_Down_Here({
   variable: "--font-just-me-again-down-here",
   subsets: ["latin"],
   weight: "400",
+});
+
+const robotoFlex = Roboto_Flex({
+  variable: "--font-roboto-flex",
+  subsets: ["latin"],
+  axes: ["opsz", "wdth"],
 });
 
 export const metadata: Metadata = {
@@ -112,7 +118,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.variable} ${poppins.variable} ${jersey15.variable} ${jersey10.variable} ${justAnotherHand.variable} ${justMeAgainDownHere.variable}`}
+        className={`${inter.variable} ${poppins.variable} ${jersey15.variable} ${jersey10.variable} ${justAnotherHand.variable} ${justMeAgainDownHere.variable} ${robotoFlex.variable}`}
       >
         <script
           type="application/ld+json"
@@ -121,6 +127,7 @@ export default function RootLayout({
           }}
         />
         {children}
+        <ClarityAnalytics />
         <GoogleAnalytics gaId="G-FST8C20J8Y" />
       </body>
     </html>

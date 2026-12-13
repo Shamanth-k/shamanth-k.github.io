@@ -36,6 +36,7 @@ export default function FloatingRoleLabels() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const motions: LabelMotion[] = [];
     let frame = 0;
+    let inView = true;
     let bounds = boundary.getBoundingClientRect();
 
     const isInHeadingZone = (point: Point, width: number, height: number) => {
@@ -47,13 +48,15 @@ export default function FloatingRoleLabels() {
     };
 
     const chooseDestination = (motion: LabelMotion): Point => {
-      const maxX = Math.max(0, bounds.width - motion.width);
-      const maxY = Math.max(0, bounds.height - motion.height);
+      const padX = bounds.width < 1024 ? 12 : 0;
+      const padTop = bounds.width < 1024 ? 24 : 0;
+      const maxX = Math.max(padX, bounds.width - motion.width - padX);
+      const maxY = Math.max(padTop, bounds.height - motion.height - 12);
       for (let attempt = 0; attempt < 40; attempt += 1) {
-        const candidate = { x: random(0, maxX), y: random(0, maxY) };
+        const candidate = { x: random(padX, maxX), y: random(padTop, maxY) };
         if (!isInHeadingZone(candidate, motion.width, motion.height)) return candidate;
       }
-      return { x: random(0, maxX), y: random(0, maxY) };
+      return { x: random(padX, maxX), y: random(padTop, maxY) };
     };
 
     const beginTravel = (motion: LabelMotion, now: number) => {
@@ -81,9 +84,10 @@ export default function FloatingRoleLabels() {
       if (!element) return;
       const width = element.offsetWidth;
       const height = element.offsetHeight;
+      const padX = bounds.width < 1024 ? 12 : 0;
       const position = {
-        x: Math.min((role.start[0] + random(-0.06, 0.06)) * bounds.width, Math.max(0, bounds.width - width)),
-        y: Math.min((role.start[1] + random(-0.06, 0.06)) * bounds.height, Math.max(0, bounds.height - height)),
+        x: Math.max(padX, Math.min((role.start[0] + random(-0.06, 0.06)) * bounds.width, Math.max(padX, bounds.width - width - padX))),
+        y: Math.max(24, Math.min((role.start[1] + random(-0.06, 0.06)) * bounds.height, Math.max(24, bounds.height - height - 12))),
       };
       const motion: LabelMotion = {
         element,
@@ -105,6 +109,8 @@ export default function FloatingRoleLabels() {
     });
 
     const animate = (time: number) => {
+      frame = 0;
+      if (!inView || reduceMotion.matches) return;
       motions.forEach((motion) => {
         if (time < motion.startedAt) return;
         const progress = Math.min(1, (time - motion.startedAt) / motion.duration);
@@ -117,20 +123,40 @@ export default function FloatingRoleLabels() {
       frame = window.requestAnimationFrame(animate);
     };
 
+    const startIfVisible = () => {
+      if (!frame && inView && !reduceMotion.matches) {
+        frame = window.requestAnimationFrame(animate);
+      }
+    };
+
     const observer = new ResizeObserver(resize);
     observer.observe(boundary);
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      inView = entry?.isIntersecting ?? true;
+      if (inView) {
+        startIfVisible();
+      } else if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    });
+    visibilityObserver.observe(boundary);
     resize();
-    if (!reduceMotion.matches) frame = window.requestAnimationFrame(animate);
+    startIfVisible();
 
     const onMotionPreferenceChange = (event: MediaQueryListEvent) => {
-      window.cancelAnimationFrame(frame);
-      if (!event.matches) frame = window.requestAnimationFrame(animate);
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      if (!event.matches) startIfVisible();
     };
     reduceMotion.addEventListener("change", onMotionPreferenceChange);
 
     return () => {
       window.cancelAnimationFrame(frame);
       observer.disconnect();
+      visibilityObserver.disconnect();
       reduceMotion.removeEventListener("change", onMotionPreferenceChange);
     };
   }, []);

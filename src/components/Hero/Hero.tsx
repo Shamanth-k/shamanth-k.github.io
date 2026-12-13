@@ -34,15 +34,15 @@ function TechTileGrain() {
 
 function FloatingTechLogos() {
   const tileClass =
-    "relative flex size-[48px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-[#E7E7E7] bg-white shadow-[0_4px_12px_rgba(0,0,0,0.08)] opacity-100 max-[767px]:size-[38px] max-[767px]:rounded-[9px]";
+    "relative flex size-[48px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-black/[0.08] bg-white/45 backdrop-blur-md backdrop-saturate-150 shadow-[0_8px_20px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.85)] max-[767px]:size-[38px] max-[767px]:rounded-[9px]";
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-[68px] z-[200] flex h-[56px] items-center justify-center gap-4 px-4 max-[767px]:top-[64px] max-[767px]:gap-2 max-[479px]:gap-1"
+      className="pointer-events-none absolute inset-x-0 top-[68px] z-[200] max-[1023px]:z-[40] flex h-[56px] items-center justify-center gap-4 px-4 max-[767px]:top-[64px] max-[767px]:gap-2 max-[479px]:gap-1"
     >
       <div
-        className={`animate-float-slow absolute right-[30%] top-[15%] ${tileClass}`}
+        className={`animate-float-slow absolute right-[30%] max-[1023px]:right-[14%] top-[15%] ${tileClass}`}
       >
         <TechTileGrain />
         <VscVscode
@@ -72,7 +72,7 @@ function FloatingTechLogos() {
         />
       </div>
       <div
-        className={`animate-float-delayed absolute left-[10%] top-[80%] ${tileClass}`}
+        className={`animate-float-delayed absolute left-[10%] max-[1023px]:left-[6%] top-[80%] ${tileClass}`}
         style={{ animationDelay: "-2s" }}
       >
         <TechTileGrain />
@@ -98,7 +98,7 @@ function FloatingTechLogos() {
         />
       </div>
       <div
-        className={`animate-float-slow absolute left-[10%] top-[25%] ${tileClass}`}
+        className={`animate-float-slow absolute left-[10%] max-[1023px]:left-[6%] top-[25%] ${tileClass}`}
         style={{ animationDelay: "-4.4s" }}
       >
         <TechTileGrain />
@@ -158,6 +158,8 @@ export default function Hero() {
     w-full
     overflow-hidden
     bg-transparent
+    max-[1023px]:h-auto
+    max-[1023px]:min-h-[100dvh]
     max-[767px]:min-h-[100svh]
     max-[767px]:h-auto
     max-[767px]:px-6
@@ -340,10 +342,6 @@ export default function Hero() {
           h-[288px]
           w-[800px]
           -translate-x-1/2
-          max-[1100px]:h-[252px]
-          max-[1100px]:w-[525px]
-          max-[900px]:h-[194px]
-          max-[900px]:w-[404px]
         "
           >
             {/* Actual Figma hand-drawn border */}
@@ -568,11 +566,6 @@ export default function Hero() {
           my name is
         </p>
         <div className="relative flex min-h-[190px] w-full items-center justify-center px-3 py-5">
-          <img
-            src="/arrows/name-box.svg"
-            alt=""
-            className="pointer-events-none absolute inset-0 h-full w-full max-[767px]:hidden"
-          />
           <DraggableHeadingFrame className="px-2 py-2">
             <h1 className="relative z-10 m-0 max-w-full font-[family-name:var(--font-jersey-15)] text-[clamp(2.75rem,12vw,3.5rem)] leading-[1.05] tracking-wide text-black">
               SHAMANTH

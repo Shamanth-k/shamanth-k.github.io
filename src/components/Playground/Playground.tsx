@@ -32,7 +32,8 @@ function PlaygroundCard({ item }: { item: (typeof playgroundItems)[number] }) {
         relative
         box-border
         h-[174px]
-        max-[700px]:h-auto
+        max-[1023px]:h-auto
+        max-[1023px]:min-h-[210px]
         max-[700px]:min-h-[220px]
         w-full
         max-w-[586px]
@@ -51,7 +52,8 @@ function PlaygroundCard({ item }: { item: (typeof playgroundItems)[number] }) {
         className="
           flex
           h-full
-          max-[700px]:h-auto
+          max-[1023px]:h-auto
+          max-[1023px]:min-h-[210px]
           max-[700px]:min-h-[220px]
           w-full
           flex-col
@@ -252,10 +254,10 @@ function PlaygroundCard({ item }: { item: (typeof playgroundItems)[number] }) {
             w-full
             font-[family-name:var(--font-poppins)]
             text-[11px]
-            max-[700px]:text-[13px]
+            max-[1023px]:text-[16px]
             font-normal
             leading-[13px]
-            max-[700px]:leading-[18px]
+            max-[1023px]:leading-[24px]
             text-[#333333]
           "
         >
@@ -346,8 +348,10 @@ function PlaygroundCard({ item }: { item: (typeof playgroundItems)[number] }) {
                 flex
                 h-[24px]
                 w-[63px]
-                max-[700px]:h-[34px]
-                max-[700px]:w-[78px]
+                max-[1023px]:h-[44px]
+                max-[1023px]:w-auto
+                max-[1023px]:items-center
+                max-[1023px]:px-4
                 items-start
                 justify-center
                 rounded-[5px]
@@ -358,8 +362,8 @@ function PlaygroundCard({ item }: { item: (typeof playgroundItems)[number] }) {
                 py-[6px]
                 font-[family-name:var(--font-poppins)]
                 text-[10px]
-                max-[700px]:text-[12px]
-                max-[700px]:leading-[16px]
+                max-[1023px]:text-[12px]
+                max-[1023px]:leading-[16px]
                 font-semibold
                 uppercase
                 leading-[12px]
@@ -378,8 +382,10 @@ function PlaygroundCard({ item }: { item: (typeof playgroundItems)[number] }) {
                 flex
                 h-[24px]
                 w-[89px]
-                max-[700px]:h-[34px]
-                max-[700px]:w-[104px]
+                max-[1023px]:h-[44px]
+                max-[1023px]:w-auto
+                max-[1023px]:items-center
+                max-[1023px]:px-4
                 items-start
                 justify-center
                 rounded-[5px]
@@ -390,8 +396,8 @@ function PlaygroundCard({ item }: { item: (typeof playgroundItems)[number] }) {
                 py-[6px]
                 font-[family-name:var(--font-poppins)]
                 text-[10px]
-                max-[700px]:text-[12px]
-                max-[700px]:leading-[16px]
+                max-[1023px]:text-[12px]
+                max-[1023px]:leading-[16px]
                 font-bold
                 uppercase
                 leading-[12px]

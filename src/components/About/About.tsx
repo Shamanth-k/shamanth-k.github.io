@@ -24,7 +24,7 @@ export default function About() {
       >
         <div
           data-about-sticky
-          className="about-scroll-sticky relative mx-auto w-full py-[8vh] max-[767px]:py-8"
+          className="about-scroll-sticky relative mx-auto w-full py-[8dvh] max-[767px]:py-8"
         >
           <div className="relative mb-4 h-[40px] w-full">
             <span

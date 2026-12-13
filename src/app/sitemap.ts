@@ -8,5 +8,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: "https://shamanth-k.github.io/",
       lastModified: new Date("2026-10-29T00:00:00.000Z"),
     },
+    {
+      url: "https://shamanth-k.github.io/privacy/",
+      lastModified: new Date("2026-10-29T00:00:00.000Z"),
+    },
   ];
 }

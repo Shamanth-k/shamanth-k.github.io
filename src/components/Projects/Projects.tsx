@@ -5,9 +5,9 @@ import {
   useEffect,
   useRef,
   useState,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
+import ReflectiveCard from "./ReflectiveCard";
 import {
   isNavbarNavigating,
   NAVBAR_NAVIGATION_END,
@@ -15,6 +15,7 @@ import {
 } from "@/lib/navigation";
 import {
   scrollPageInstantlyTo,
+  scrollPageTo,
   startPageLenis,
   stopPageLenis,
 } from "@/lib/smoothScroll";
@@ -24,8 +25,8 @@ const projects = [
     number: "01",
     title: "Gamification of Digital Laws",
     description:
-      "A project exploring the use of gamification to make digital laws more engaging and accessible.",
-    tech: "",
+      "An AI-powered gamified learning platform that turns digital laws, cyber ethics, and cybersecurity into interactive 3D mini-games instead of theory-heavy reading.\n\nWhat it does: Learners progress through three scenario-driven modules—Phishing Detective (identifying malicious emails, urgency cues, and domain mismatches), Cyber Judge (reasoning through cyber incident and ethical case pathways), and Legislation Architect (constructing and interpreting policy-oriented legal content)—while tracking XP, badges, and recommended modules on a personal dashboard.\n\nHow it works: The React, Three.js (React Three Fiber), and TypeScript frontend runs lightweight TensorFlow.js neural models directly in the browser for low-latency, privacy-preserving inference, backed by Node.js, Express, SQLite, and JWT authentication. A Bag-of-Words feed-forward classifier categorizes Civil, Criminal, and Cyber law queries (93% test accuracy), a phishing model scores suspicious emails (96% test accuracy), an adaptive difficulty engine adjusts challenge levels from learner history (97.9% accuracy, +14.9% avg. user improvement), and a regression model predicts learner scores (R² = 0.9606, MAE = 2.58).",
+    tech: "REACT · THREE.JS · TYPESCRIPT · NODE.JS · EXPRESS · SQLITE · TENSORFLOW.JS",
     githubUrl: "https://github.com/Shamanth-k/Gamification_DigitalLaws",
     liveUrl: null,
   },
@@ -33,8 +34,8 @@ const projects = [
     number: "02",
     title: "Passwordless Authentication System",
     description:
-      "A secure passwordless authentication system using WebAuthn and FIDO2 for biometric and public-key based login.",
-    tech: "REACT · NODE.JS · WEBAUTHN · FIDO2 · EXPRESS",
+      "A passwordless authentication system and personal diary web application built on WebAuthn (FIDO2) standards, replacing vulnerable passwords with cryptographic passkeys such as biometrics, device PINs, or cross-device QR verification.\n\nWhat it does: Users can register an account, enroll one or more passkeys, sign in across devices using their saved passkey or a mobile QR prompt, manage registered devices, and access a protected personal diary dashboard.\n\nHow it works: During registration, the user enters a username and the Node.js/Express backend uses fido2-lib to generate attestation options; the browser prompts for biometric or PIN confirmation, keeps the private key securely on the user's device, and sends the public key to the server for storage. During login, the server issues assertion options, verifies the signed cryptographic challenge against the stored public key, and creates an authenticated session via express-session.",
+    tech: "NODE.JS · EXPRESS.JS · WEBAUTHN · FIDO2-LIB · EXPRESS-SESSION · JAVASCRIPT · BOOTSTRAP",
     githubUrl:
       "https://github.com/Shamanth-k/passwordless-password-authentication-system",
     liveUrl: null,
@@ -52,8 +53,8 @@ const projects = [
     number: "03",
     title: "Cloud Media Gallery",
     description:
-      "A cloud-based media gallery for managing images and videos with scalable AWS S3 storage.",
-    tech: "REACT · NODE.JS · MONGODB · EXPRESS · AWS S3",
+      "A scalable cloud-enabled image and video gallery system that offloads media storage to Amazon S3 while organizing user accounts and file metadata in MongoDB.\n\nWhat it does: Authenticated users can sign up, log in, upload multiple image and video files via drag-and-drop or file picker, browse and filter their personal media gallery, replace/update existing files, and delete media cleanly from both cloud storage and the database.\n\nHow it works: The Node.js and Express.js backend hashes passwords with bcrypt and issues stateless JWT tokens to protect all media endpoints. Incoming uploads pass through JWT verification middleware and Multer validation (checking file extensions and MIME types), then stream to AWS S3 while Mongoose schemas store user-scoped metadata (file name, upload timestamp, and S3 URL) in MongoDB with centralized error handling.",
+    tech: "NODE.JS · EXPRESS.JS · MONGODB · AWS S3 · JWT · MULTER · BCRYPT",
     githubUrl: "https://github.com/Shamanth-k/cloud-gallery",
     liveUrl: null,
     images: ["upload image.jpg", "login.jpg", "gallery.jpg"].map(
@@ -138,17 +139,15 @@ const projects = [
   },
 ];
 
-// Desktop scroll advances through the intro panel, then each project panel.
 const GROUP_COUNT = projects.length + 1;
 const LAST_GROUP_INDEX = GROUP_COUNT - 1;
-const ENTRY_READ_PAUSE_MS = 650;
 
 const WHEEL_INPUT_GRACE_MS = 500;
 const TOUCH_INPUT_GRACE_MS = 1200;
 const JUMP_KEY_GRACE_MS = 1500;
 const NATIVE_JUMP_THRESHOLD = 40;
 const PIN_EPSILON = 1;
-const DESKTOP_QUERY = "(min-width: 1024px)";
+const DESKTOP_QUERY = "(min-width: 1180px)";
 
 type Project = (typeof projects)[number];
 type GallerySelection = { project: Project; imageIndex: number };
@@ -156,7 +155,7 @@ type ProjectsControllerState = "normal" | "pinned" | "navbar";
 type ScrollDirection = "down" | "up";
 const projectImages = (project: Project) => project.images ?? [];
 const projectCategory = (project: Project) =>
-  project.tech.includes("LLM")
+  project.tech.includes("LLM") || project.tech.includes("TENSORFLOW.JS")
     ? "AI Application"
     : project.title.includes("Emergency")
       ? "Healthcare Platform"
@@ -167,37 +166,6 @@ const projectCategory = (project: Project) =>
           : project.title.includes("Portfolio")
             ? "Portfolio"
             : "Web Application";
-
-function updateProjectCoverTilt(
-  event: ReactPointerEvent<HTMLDivElement>,
-  reset = false,
-) {
-  const card = event.currentTarget;
-
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-  const touchLayout = window.matchMedia("(hover: none)").matches;
-  if (reset || reducedMotion || touchLayout || event.pointerType === "touch") {
-    card.style.transform = "perspective(1200px) rotateX(0deg) rotateY(0deg)";
-    return;
-  }
-
-  const bounds = card.getBoundingClientRect();
-  if (bounds.width <= 0 || bounds.height <= 0) return;
-
-  const horizontal = Math.max(
-    0,
-    Math.min(1, (event.clientX - bounds.left) / bounds.width),
-  );
-  const vertical = Math.max(
-    0,
-    Math.min(1, (event.clientY - bounds.top) / bounds.height),
-  );
-  const rotateX = (0.5 - vertical) * 6;
-  const rotateY = (horizontal - 0.5) * 6;
-  card.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
-}
 
 function scrollInstantlyTo(top: number) {
   scrollPageInstantlyTo(top);
@@ -229,8 +197,6 @@ export default function Projects() {
   const targetGroupRef = useRef(0);
   const progressFrameRef = useRef<number | null>(null);
   const [activeGroup, setActiveGroup] = useState(0);
-  const [, setControllerStateValue] =
-    useState<ProjectsControllerState>("normal");
   const controllerStateRef = useRef<ProjectsControllerState>("normal");
   const lastScrollYRef = useRef<number | null>(null);
   const galleryOpenRef = useRef(false);
@@ -269,6 +235,7 @@ export default function Projects() {
       const step = firstSlide.offsetWidth + gap;
       editorialStepRef.current = step;
       setEditorialStep(step);
+      track.style.transform = `translate3d(-${activeGroupRef.current * step}px, 0, 0)`;
     };
 
     const observer = new ResizeObserver(measure);
@@ -292,20 +259,31 @@ export default function Projects() {
         startPageLenis();
       }
       controllerStateRef.current = nextState;
-      setControllerStateValue(nextState);
     },
     [],
   );
 
-  const setGroup = useCallback((group: number) => {
-    if (progressFrameRef.current !== null) {
-      window.cancelAnimationFrame(progressFrameRef.current);
-      progressFrameRef.current = null;
+  const applyTrackTransform = useCallback((progress: number) => {
+    const track = editorialTrackRef.current;
+    if (track) {
+      track.style.transform = `translate3d(-${progress * editorialStepRef.current}px, 0, 0)`;
     }
-    activeGroupRef.current = group;
-    targetGroupRef.current = group;
-    setActiveGroup(group);
   }, []);
+
+  const setGroup = useCallback(
+    (group: number) => {
+      if (progressFrameRef.current !== null) {
+        window.cancelAnimationFrame(progressFrameRef.current);
+        progressFrameRef.current = null;
+      }
+      activeGroupRef.current = group;
+      targetGroupRef.current = group;
+      applyTrackTransform(group);
+      const rounded = Math.round(group);
+      setActiveGroup((prev) => (prev === rounded ? prev : rounded));
+    },
+    [applyTrackTransform],
+  );
 
   const changeGroup = useCallback(
     (progress: number) => {
@@ -324,21 +302,25 @@ export default function Projects() {
         const difference = targetGroupRef.current - activeGroupRef.current;
         if (Math.abs(difference) < 0.001) {
           activeGroupRef.current = targetGroupRef.current;
-          setActiveGroup(targetGroupRef.current);
+          applyTrackTransform(targetGroupRef.current);
+          const rounded = Math.round(targetGroupRef.current);
+          setActiveGroup((prev) => (prev === rounded ? prev : rounded));
           progressFrameRef.current = null;
           return;
         }
 
         const nextProgress = activeGroupRef.current + difference * 0.28;
         activeGroupRef.current = nextProgress;
-        setActiveGroup(nextProgress);
+        applyTrackTransform(nextProgress);
+        const rounded = Math.round(nextProgress);
+        setActiveGroup((prev) => (prev === rounded ? prev : rounded));
         progressFrameRef.current =
           window.requestAnimationFrame(animateProgress);
       };
 
       progressFrameRef.current = window.requestAnimationFrame(animateProgress);
     },
-    [setGroup],
+    [applyTrackTransform, setGroup],
   );
 
   const openProject = useCallback((project: Project) => {
@@ -472,9 +454,6 @@ export default function Projects() {
     let touchY: number | null = null;
     let inputGraceUntil = 0;
     let jumpUntil = 0;
-    let entryPauseTimer: number | null = null;
-    let entryPauseActive = false;
-    let queuedProgress = 0;
     let releasedToward: ScrollDirection | null = null;
 
     const isEnabled = () => !galleryOpenRef.current;
@@ -503,15 +482,6 @@ export default function Projects() {
     const noteInput = (graceMs: number) => {
       inputGraceUntil = performance.now() + graceMs;
       jumpUntil = 0;
-    };
-
-    const clearEntryPause = () => {
-      if (entryPauseTimer !== null) {
-        window.clearTimeout(entryPauseTimer);
-        entryPauseTimer = null;
-      }
-      entryPauseActive = false;
-      queuedProgress = 0;
     };
 
     const navbarBusy = () => {
@@ -554,17 +524,6 @@ export default function Projects() {
       setHasEntered(true);
       setControllerState("pinned");
       updateApproachOpacity();
-      clearEntryPause();
-      entryPauseActive = true;
-      entryPauseTimer = window.setTimeout(() => {
-        entryPauseTimer = null;
-        entryPauseActive = false;
-        const pendingProgress = queuedProgress;
-        queuedProgress = 0;
-        if (pendingProgress !== 0) {
-          changeGroup(targetGroupRef.current + pendingProgress);
-        }
-      }, ENTRY_READ_PAUSE_MS);
     };
 
     // Put the section exactly back on the viewport after layout shifts or stray scroll.
@@ -580,7 +539,6 @@ export default function Projects() {
     };
 
     const forceRelease = (group: number) => {
-      clearEntryPause();
       setGroup(group);
       setControllerState("normal");
     };
@@ -607,7 +565,6 @@ export default function Projects() {
               ? activeGroupRef.current >= LAST_GROUP_INDEX - 0.001
               : activeGroupRef.current <= 0.001;
           if (visualAtEdge) {
-            clearEntryPause();
             releasedToward = direction;
             setControllerState("normal");
             return;
@@ -619,11 +576,6 @@ export default function Projects() {
         const deltaProgress =
           (distance / Math.max(editorialStepRef.current, 1)) *
           (direction === "down" ? 1 : -1);
-        if (entryPauseActive) {
-          preventDefault();
-          queuedProgress += deltaProgress;
-          return;
-        }
         const nextProgress = targetGroupRef.current + deltaProgress;
         if (nextProgress < 0 || nextProgress > LAST_GROUP_INDEX) {
           preventDefault();
@@ -641,7 +593,7 @@ export default function Projects() {
         const deltaProgress =
           (distance / Math.max(editorialStepRef.current, 1)) *
           (direction === "down" ? 1 : -1);
-        queuedProgress += deltaProgress;
+        changeGroup(targetGroupRef.current + deltaProgress);
       }
     };
 
@@ -834,7 +786,6 @@ export default function Projects() {
     };
 
     const handleNavbarStart = () => {
-      clearEntryPause();
       setControllerState("navbar");
     };
 
@@ -862,7 +813,6 @@ export default function Projects() {
 
     const handleDesktopChange = () => {
       if (!desktop.matches) {
-        clearEntryPause();
         setControllerState("normal");
         setGroup(0);
       }
@@ -913,7 +863,6 @@ export default function Projects() {
       window.removeEventListener(NAVBAR_NAVIGATION_END, handleNavbarEnd);
       desktop.removeEventListener("change", handleDesktopChange);
       section.style.removeProperty("opacity");
-      clearEntryPause();
       if (progressFrameRef.current !== null) {
         window.cancelAnimationFrame(progressFrameRef.current);
         progressFrameRef.current = null;
@@ -921,6 +870,110 @@ export default function Projects() {
       setControllerState("normal");
     };
   }, [changeGroup, editorialStep, setControllerState, setGroup]);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const desktop = window.matchMedia("(min-width: 1180px)");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let snapTimer: number | null = null;
+    let snapCooldownTimer: number | null = null;
+    let isTouching = false;
+    let isSnapping = false;
+    let cooldownUntil = 0;
+    let lastScrollY = window.scrollY;
+    let lastDirection: ScrollDirection = "down";
+
+    const clearSnapTimer = () => {
+      if (snapTimer !== null) {
+        window.clearTimeout(snapTimer);
+        snapTimer = null;
+      }
+    };
+
+    const snapToProjectsIfNear = () => {
+      if (
+        desktop.matches ||
+        reduceMotion.matches ||
+        isTouching ||
+        isSnapping ||
+        isNavbarNavigating() ||
+        selectedProjectRef.current !== null ||
+        performance.now() < cooldownUntil
+      ) {
+        return;
+      }
+
+      const rect = section.getBoundingClientRect();
+      const threshold = window.innerHeight * 0.45;
+      const enteringFromAbove =
+        lastDirection === "down" && rect.top > 4 && rect.top < threshold;
+      const enteringFromBelow =
+        lastDirection === "up" && rect.top < -4 && rect.top > -threshold;
+
+      if (enteringFromAbove || enteringFromBelow) {
+        isSnapping = true;
+        cooldownUntil = performance.now() + 950;
+        scrollPageTo(window.scrollY + rect.top);
+        if (snapCooldownTimer !== null) {
+          window.clearTimeout(snapCooldownTimer);
+        }
+        snapCooldownTimer = window.setTimeout(() => {
+          snapCooldownTimer = null;
+          isSnapping = false;
+        }, 700);
+      }
+    };
+
+    const scheduleSnap = () => {
+      if (desktop.matches || reduceMotion.matches || isTouching || isSnapping) {
+        return;
+      }
+      clearSnapTimer();
+      snapTimer = window.setTimeout(() => {
+        snapTimer = null;
+        snapToProjectsIfNear();
+      }, 140);
+    };
+
+    const onTouchStart = () => {
+      isTouching = true;
+      isSnapping = false;
+      clearSnapTimer();
+    };
+
+    const onTouchEnd = () => {
+      isTouching = false;
+      scheduleSnap();
+    };
+
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      if (currentY !== lastScrollY) {
+        lastDirection = currentY > lastScrollY ? "down" : "up";
+        lastScrollY = currentY;
+      }
+      if (!isSnapping) scheduleSnap();
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+
+    return () => {
+      clearSnapTimer();
+      if (snapCooldownTimer !== null) {
+        window.clearTimeout(snapCooldownTimer);
+        snapCooldownTimer = null;
+      }
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, []);
 
   const displayGroup = Math.max(
     0,
@@ -944,13 +997,13 @@ export default function Projects() {
         transition: "background-color 800ms ease-out",
       }}
     >
-      <div className="relative hidden h-screen min-h-[680px] w-full overflow-hidden lg:block">
+      <div className="relative hidden h-screen min-h-[680px] w-full overflow-hidden min-[1180px]:block">
         <div className="absolute bottom-[13%] left-[clamp(24px,3.5vw,70px)] right-[clamp(28px,6vw,88px)] top-[13%] overflow-hidden">
           <div
             ref={editorialTrackRef}
             className="flex h-full w-max items-center gap-[clamp(52px,6vw,112px)]"
             style={{
-              transform: `translate3d(-${activeGroup * editorialStep}px, 0, 0)`,
+              transform: "translate3d(0px, 0, 0)",
               transition: "none",
             }}
           >
@@ -985,7 +1038,7 @@ export default function Projects() {
         </div>
       </div>
 
-      <div className="mx-auto flex h-[100dvh] min-h-[560px] w-full max-w-4xl flex-col px-5 pb-4 pt-8 lg:hidden">
+      <div className="mx-auto flex h-[100dvh] min-h-[560px] w-full max-w-4xl flex-col px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-8 min-[1180px]:hidden">
         <div
           className={`projects-mobile-header-reveal mb-4 shrink-0 border-b border-[#F5F2E9]/25 pb-4 transition-[opacity,translate,filter] duration-700 ease-out motion-reduce:transition-none ${hasEntered ? "translate-y-0 opacity-100 blur-0" : "translate-y-7 opacity-0 blur-[7px]"}`}
         >
@@ -994,14 +1047,14 @@ export default function Projects() {
           >
             Selected Work
           </h2>
-          <p className="mb-0 mt-3 max-w-lg font-[family-name:var(--font-poppins)] text-sm leading-6 text-[#F5F2E9]/75">
+          <p className="mb-0 mt-3 max-w-lg font-[family-name:var(--font-poppins)] text-base leading-6 text-[#F5F2E9]/75">
             A collection of digital products and platforms, designed and built
             with care.
           </p>
         </div>
         <div
           data-lenis-prevent
-          className="case-study-scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain snap-y snap-mandatory divide-y divide-[#F5F2E9]/25"
+          className="case-study-scrollbar-hidden min-h-0 flex-1 overflow-y-auto divide-y divide-[#F5F2E9]/25"
         >
           {projects.map((project, index) => (
             <MobileProjectRow
@@ -1125,29 +1178,32 @@ function EditorialSlide({
         aria-label={`Open case study: ${project.title}`}
         className="group flex min-h-0 flex-1 flex-col border-0 bg-transparent p-0 text-left text-inherit focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5F2E9]"
       >
-        <div
-          className="group/visual h-[min(52vh,520px)] min-h-[300px] w-full shrink-0 overflow-hidden rounded-[22px] border transition-transform duration-500 ease-out motion-reduce:transition-none"
-          style={{
-            borderColor: projectPalette(project).accent,
-            transform: "perspective(1200px) rotateX(0deg) rotateY(0deg)",
-          }}
-          onPointerMove={(event) => updateProjectCoverTilt(event)}
-          onPointerLeave={(event) => updateProjectCoverTilt(event, true)}
-        >
-          <div className="h-full w-full">
+        <div className="group/visual h-[min(52vh,520px)] min-h-[300px] w-full shrink-0">
+          <ReflectiveCard
+            baseColor={projectPalette(project).background}
+            borderColor={projectPalette(project).accent}
+            tint="#ffffff"
+            theme="dark"
+            metalness={0}
+            roughness={0.3}
+            blurStrength={6}
+            shine={0}
+            glare={0}
+            grayscale={1}
+            warp={0.6}
+            warpScale={1}
+            bevel={3}
+            tiltStrength={12}
+            radius={22}
+            width="100%"
+            height="100%"
+            enableTilt
+            intro
+            overlayMode
+          >
             <ProjectCover project={project} />
-          </div>
+          </ReflectiveCard>
         </div>
-        <div className="grid min-h-[148px] grid-cols-[1fr_auto] grid-rows-[1fr_auto] gap-x-8 gap-y-2 border-b border-[#F5F2E9]/35 py-4">
-          <div>
-            <h3 className="m-0 line-clamp-2 min-h-[2em] font-[family-name:var(--font-jersey-15)] text-[clamp(28px,3vw,42px)] uppercase leading-none text-[#F5F2E9]">
-              {project.title}
-            </h3>
-          </div>
-        </div>
-        <p className="mb-0 mt-auto line-clamp-1 pt-3 font-[family-name:var(--font-inter)] text-[9px] uppercase tracking-[0.13em] text-[#F5F2E9]/55">
-          {project.tech || "Concept · Research · Design"}
-        </p>
       </button>
     </article>
   );
@@ -1169,7 +1225,7 @@ function MobileProjectRow({
   return (
     <article
       data-revealed={revealed}
-      className={`projects-mobile-row-reveal snap-start py-5 first:pt-0 last:pb-0 origin-bottom-left transition-[opacity,translate,rotate] duration-[760ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${revealed ? "translate-y-0 rotate-0 opacity-100" : "translate-y-6 rotate-[1deg] opacity-0"}`}
+      className={`projects-mobile-row-reveal py-5 first:pt-2 last:pb-2 origin-bottom-left transition-[opacity,translate,rotate] duration-[760ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${revealed ? "translate-y-0 rotate-0 opacity-100" : "translate-y-6 rotate-[1deg] opacity-0"}`}
       style={{ transitionDelay: revealed ? `${rowDelay}ms` : "0ms" }}
     >
       <button
@@ -1283,7 +1339,7 @@ function ProjectCaseStudy({
               <h1 className="m-0 max-w-[640px] font-[family-name:var(--font-jersey-15)] text-[clamp(54px,6vw,100px)] uppercase leading-[0.84] tracking-[-0.025em]">
                 {project.title}
               </h1>
-              <p className="mb-0 mt-7 max-w-[480px] font-[family-name:var(--font-poppins)] text-[14px] leading-[1.75] opacity-80">
+              <p className="mb-0 mt-7 max-w-[540px] whitespace-pre-line font-[family-name:var(--font-poppins)] text-[14px] leading-[1.75] opacity-80">
                 {project.description}
               </p>
             </div>
@@ -1413,37 +1469,32 @@ function ProjectCaseStudy({
             </div>
           </section>
         )}
-        <footer className="mt-12 flex flex-wrap items-center justify-between gap-5 border-t border-current/25 pt-6">
-          <button
-            type="button"
-            onClick={onClose}
-            className="border-0 bg-transparent p-0 font-[family-name:var(--font-inter)] text-[11px] uppercase tracking-[0.14em] underline underline-offset-4"
-          >
-            ← Back to Selected Work
-          </button>
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
-            {project.githubUrl && (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-[family-name:var(--font-inter)] text-[11px] uppercase tracking-[0.14em] underline underline-offset-4"
-              >
-                GitHub ↗
-              </a>
-            )}
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-[family-name:var(--font-inter)] text-[11px] uppercase tracking-[0.14em] underline underline-offset-4"
-              >
-                Live project ↗
-              </a>
-            )}
-          </div>
-        </footer>
+        {(project.githubUrl || project.liveUrl) && (
+          <footer className="mt-12 flex flex-wrap items-center justify-end gap-5 border-t border-current/25 pt-6">
+            <div className="flex flex-wrap gap-x-6 gap-y-3">
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-[family-name:var(--font-inter)] text-[11px] uppercase tracking-[0.14em] underline underline-offset-4"
+                >
+                  GitHub ↗
+                </a>
+              )}
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-[family-name:var(--font-inter)] text-[11px] uppercase tracking-[0.14em] underline underline-offset-4"
+                >
+                  Live project ↗
+                </a>
+              )}
+            </div>
+          </footer>
+        )}
       </main>
     </div>
   );

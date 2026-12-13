@@ -144,7 +144,7 @@ main {
 
 .about-scroll-sticky {
   position: sticky;
-  top: 8vh;
+  top: 8dvh;
 }
 
 .about-support-reveal {

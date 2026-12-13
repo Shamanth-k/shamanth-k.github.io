@@ -183,7 +183,16 @@ export default function Skills() {
       Object.entries(pillRefs.current).forEach(([name, pill]) => {
         if (pill) nextWidths[name] = pill.clientWidth;
       });
-      setPillWidths(nextWidths);
+      setPillWidths((prev) => {
+        const nextKeys = Object.keys(nextWidths);
+        if (
+          nextKeys.length === Object.keys(prev).length &&
+          nextKeys.every((key) => prev[key] === nextWidths[key])
+        ) {
+          return prev;
+        }
+        return nextWidths;
+      });
     };
 
     updateWidths();
@@ -717,7 +726,7 @@ export default function Skills() {
           max-[900px]:py-12
         "
       >
-        <div className="relative grid w-full grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-x-14 pt-[99px] pb-[0.8px] before:absolute before:left-0 before:right-0 before:top-[40px] before:h-px before:bg-black/10 after:absolute after:bottom-0 after:left-[-8px] after:right-[-8px] after:h-px after:bg-black/10 max-[1100px]:gap-x-6 max-[1100px]:pt-[54px] max-[767px]:min-h-0 max-[767px]:grid-cols-1 max-[767px]:gap-y-10 max-[767px]:pb-0 max-[767px]:after:left-0 max-[767px]:after:right-0">
+        <div className="relative grid w-full grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-x-14 pt-[99px] pb-[0.8px] before:absolute before:left-0 before:right-0 before:top-[40px] before:h-px before:bg-black/10 after:absolute after:bottom-0 after:left-[-8px] after:right-[-8px] after:h-px after:bg-black/10 max-[1100px]:gap-x-6 max-[1100px]:pt-[54px] max-[1023px]:grid-cols-1 max-[1023px]:gap-y-12 max-[1023px]:px-6 max-[1023px]:pb-10 max-[767px]:min-h-0 max-[767px]:gap-y-10 max-[767px]:px-0 max-[767px]:pb-0 max-[767px]:after:left-0 max-[767px]:after:right-0">
           {/* <p className="absolute left-[49%] top-[82px] m-0 max-w-[230px] font-mono text-[12px] leading-[1.6] tracking-[0.08em] text-black/55 max-[900px]:hidden">
             TECHNOLOGIES, TOOLS AND
             <br />
@@ -938,7 +947,7 @@ export default function Skills() {
               RIGHT SIDE — COLUMNS 7–12
           ==================================================== */}
 
-          <div className="relative flex flex-col pl-14 before:absolute before:-left-[1px] before:bottom-0 before:top-[-58px] before:w-px before:bg-black/15 max-[1100px]:pl-6 max-[1100px]:before:-top-10 max-[767px]:pl-0 max-[767px]:pt-8 max-[767px]:before:hidden">
+          <div className="relative flex flex-col pl-14 before:absolute before:-left-[1px] before:bottom-0 before:top-[-58px] before:w-px before:bg-black/15 max-[1100px]:pl-6 max-[1100px]:before:-top-10 max-[1023px]:pl-0 max-[1023px]:pt-4 max-[1023px]:before:hidden max-[767px]:pl-0 max-[767px]:pt-8 max-[767px]:before:hidden">
             {/* =================================================
                 CERTIFICATIONS HEADING
             ================================================= */}

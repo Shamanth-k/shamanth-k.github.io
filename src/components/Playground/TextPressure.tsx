@@ -89,8 +89,8 @@ const getRipplePressure = (ripples: Ripple[], point: Point, now: number, span: n
 
 const TextPressure = ({
   text = 'Compressa',
-  fontFamily = 'Roboto Flex',
-  fontUrl = 'https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap',
+  fontFamily = 'var(--font-roboto-flex)',
+  fontUrl = '',
 
   width = true,
   weight = true,

@@ -11,9 +11,10 @@ export default function Contact() {
         relative
         mt-[120px]
         min-h-[900px]
+        max-[1279px]:min-h-[calc(100dvh-56px)]
         w-full
         px-[24px]
-        pb-[100px]
+        pb-[calc(100px+env(safe-area-inset-bottom))]
       "
     >
       {/* =========================================================
@@ -22,7 +23,7 @@ export default function Contact() {
 
       <div
         data-scroll-reveal
-        className="relative mx-auto h-[390px] w-full max-w-[614px]"
+        className="relative mx-auto h-[390px] max-[600px]:h-[clamp(180px,48vw,284px)] w-full max-w-[614px]"
       >
         {/* =======================================================
             EXACT CONTACT SVG BOX
@@ -129,6 +130,7 @@ export default function Contact() {
             absolute
             left-1/2
             top-[207px]
+            max-[600px]:top-[clamp(80px,22vw,185px)]
             z-20
             flex
             -translate-x-1/2
@@ -152,6 +154,8 @@ export default function Contact() {
             className="
               font-[family-name:var(--font-just-another-hand)]
               text-[29px]
+              max-[600px]:text-[22px]
+              max-[600px]:leading-[24px]
               leading-[30px]
               tracking-[0.8px]
               text-[#111111]
@@ -581,6 +585,9 @@ export default function Contact() {
           <a
             href="/privacy/"
             className="
+              inline-flex
+              items-center
+              max-[1023px]:min-h-[44px]
               font-[family-name:var(--font-inter)]
               text-[8px]
               font-medium

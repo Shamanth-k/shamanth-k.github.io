@@ -59,10 +59,13 @@ export default function ScrollColorParagraph({
     const track = paragraph.closest<HTMLElement>("[data-about-scroll-track]");
     const stickyContent = paragraph.closest<HTMLElement>("[data-about-sticky]");
     let frame = 0;
+    let lastProgress = -1;
 
     const paintProgress = () => {
       frame = 0;
       if (reduceMotion.matches) {
+        if (lastProgress === 1) return;
+        lastProgress = 1;
         words.forEach((word) => {
           word.style.color = "rgb(17, 17, 17)";
         });
@@ -85,6 +88,8 @@ export default function ScrollColorParagraph({
         progress = (window.innerHeight - rect.top) / travel;
       }
       progress = Math.max(0, Math.min(1, progress));
+      if (progress === lastProgress) return;
+      lastProgress = progress;
 
       const revealGroupCount = Math.ceil(words.length / WORDS_PER_REVEAL);
       const revealPosition = progress * revealGroupCount;

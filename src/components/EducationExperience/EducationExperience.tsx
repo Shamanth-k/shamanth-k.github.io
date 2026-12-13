@@ -19,9 +19,10 @@ const experiences: Experience[] = [
     role: "FULL-STACK DEVELOPER INTERN",
     dates: "JAN — MAY",
     work: [
-      "Worked as a Full-Stack Developer Intern.",
-      "Contributed to full-stack application development.",
-      "Worked across frontend and backend development.",
+      "Engineered a full-stack Employee Attendance Management System using React.js, Node.js, Express.js, and MySQL (1,300+ attendance records).",
+      "Integrated the RDL810 Biometric Fingerprint Access Control hardware with the Node.js backend via STM Fingerprint Software for real-time attendance logging.",
+      "Built 10+ RESTful APIs, role-based access control (RBAC), and multi-session work-hour calculation logic (excluding weekends and holidays).",
+      "Developed the Admin Dashboard (Masters, monthly analytics charts, reports) and Employee Self-Service Portal (attendance history and Time Claim leave tracking).",
     ],
   },
   {
@@ -81,14 +82,10 @@ function EducationCard({
         {school}
       </p>
       <div className="absolute bottom-[19px] left-6 right-6 border-t border-white/25 pt-[9px] max-[700px]:left-5 max-[700px]:right-5">
-        <p className="m-0 pr-8 font-mono text-[11px] font-normal uppercase leading-[1.2] tracking-[0.1em] text-white/75">
+        <p className="m-0 font-mono text-[11px] font-normal uppercase leading-[1.2] tracking-[0.1em] text-white/75">
           {qualification}
         </p>
       </div>
-      <ArrowUpRight
-        aria-hidden="true"
-        className="absolute bottom-[17px] right-6 h-4 w-4 text-white/75 max-[700px]:right-5"
-      />
     </article>
   );
 }
