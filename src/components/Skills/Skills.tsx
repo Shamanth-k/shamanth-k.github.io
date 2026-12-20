@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import {
   Fragment,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -166,6 +167,15 @@ export default function Skills() {
   const reorderFrameRef = useRef<number | null>(null);
   const dragX = useMotionValue(0);
   const dragY = useMotionValue(0);
+
+  useEffect(() => {
+    if (!activeSkill) return;
+    const prevCursor = document.body.style.cursor;
+    document.body.style.cursor = "grabbing";
+    return () => {
+      document.body.style.cursor = prevCursor;
+    };
+  }, [activeSkill]);
 
   const displayedOrder = previewOrder ?? skills.map(({ name }) => name);
   const displayedSkills = displayedOrder.flatMap((name) => {
@@ -638,7 +648,7 @@ export default function Skills() {
           pillRefs.current[skill.name] = element;
         }}
         data-skill-pill={skill.name}
-        className={`${pillClass} relative select-none cursor-grab${isDragging ? " cursor-grabbing" : ""}`}
+        className={`${pillClass} relative select-none ${isDragging ? "cursor-grabbing" : "cursor-grab active:cursor-grabbing"}`}
         style={
           {
             "--pill-background":
@@ -781,7 +791,7 @@ export default function Skills() {
               onPointerUp={(event) => finishPointerDrag(event, true)}
               onPointerCancel={(event) => finishPointerDrag(event, false)}
               onLostPointerCapture={(event) => finishPointerDrag(event, false)}
-              className="
+              className={`
                 relative
                 mt-[28px]
                 h-[350px]
@@ -793,7 +803,8 @@ export default function Skills() {
                 max-[767px]:h-auto
                 max-[1439px]:h-auto
                 max-[1439px]:min-h-0
-              "
+                ${activeSkill ? "cursor-grabbing" : ""}
+              `}
             >
               <LayoutGroup id="skills-sortable">
                 <motion.div
